@@ -1,9 +1,15 @@
 import express from "express";
 import dotenv from "dotenv";
-dotenv.config();
+import connectToDb from "./db/db.js";
+import userRoutes from "./routes/user.routes.js";
 import cors from "cors";
+dotenv.config();
 const app = express();
+connectToDb();
 app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use("/users",userRoutes);
 app.get("/", (req, res) => {
   res.send("hello world");
 });
