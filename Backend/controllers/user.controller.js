@@ -40,3 +40,28 @@ export const registerUser = async (req, res) => {
     user,
   });
 };
+
+export const login = async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+  const { email, password } = req.body;
+
+  const user = await userModel.findOne({ email }).select("+password");
+
+  if (!user) {
+    res.status(401).json({ message: "Invalid email or passord" });
+  }
+  const isMatch = await user.comparePassword(password);
+  if (!isMatch) {
+    res.status(401).json({ message: "Incorrect email or passord" });
+  }
+  const token = user.generateAuthToken();
+  res.status(200).json({
+    token,
+    user,
+  });
+};
+
+export const logout = async (req, res) => {};

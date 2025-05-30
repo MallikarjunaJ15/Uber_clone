@@ -1,5 +1,5 @@
 import express from "express";
-import { registerUser } from "../controllers/user.controller.js";
+import { login, logout, registerUser } from "../controllers/user.controller.js";
 import { body } from "express-validator";
 const router = express.Router();
 
@@ -16,4 +16,17 @@ router.post(
   ],
   registerUser
 );
+
+router.post(
+  "/login",
+  [
+    body("email").isEmail().withMessage("Invalid Email"),
+    body("password")
+      .isLength({ min: 6 })
+      .withMessage("Password must be atleast 6 character long"),
+  ],
+  login
+);
+
+router.get("/logout", logout);
 export default router;
