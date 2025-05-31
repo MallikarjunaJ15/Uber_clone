@@ -1,0 +1,35 @@
+import jwt from "jsonwebtoken";
+import userModel from "../models/user.model.js";
+import blackListTokenModel from "../models/blackListToken.js";
+
+export const isAuthenticated = async (req, res, next) => {
+  try {
+    const token =
+      req.cookies?.token ||
+      (req.headers.authorization &&
+      req.headers.authorization.toLowerCase().startsWith("bearer ")
+        ? req.headers.authorization.split(" ")[1]
+        : null);
+
+    if (!token) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
+    const isBlackListed = await blackListTokenModel.findOne({ token });
+    if (isBlackListed) {
+      return res.status(401).json({ message: "Token has been blacklisted" });
+    }
+
+    const decoded = jwt.verify(token, process.env.SECRET_KEY);
+    const user = await userModel.findById(decoded._id);
+
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+
+    req.user = user;
+    next();
+  } catch (error) {
+    console.error("Auth Middleware Error:", error.message);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};

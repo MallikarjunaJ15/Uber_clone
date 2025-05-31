@@ -1,8 +1,13 @@
 import express from "express";
-import { login, logout, registerUser } from "../controllers/user.controller.js";
+import {
+  getUserProfile,
+  login,
+  logout,
+  registerUser,
+} from "../controllers/user.controller.js";
 import { body } from "express-validator";
+import { isAuthenticated } from "../middleware/isAuthenticated.middleware.js";
 const router = express.Router();
-
 router.post(
   "/register",
   [
@@ -28,5 +33,7 @@ router.post(
   login
 );
 
-router.get("/logout", logout);
+router.get("/profile", isAuthenticated, getUserProfile);
+
+router.get("/logout", isAuthenticated, logout);
 export default router;

@@ -1,6 +1,7 @@
 import userModel from "../models/user.model.js";
 import { createUser } from "../services/user.service.js";
 import { validationResult } from "express-validator";
+import blackListTokenModel from "../models/blackListToken.js";
 export const registerUser = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -58,10 +59,41 @@ export const login = async (req, res) => {
     res.status(401).json({ message: "Incorrect email or passord" });
   }
   const token = user.generateAuthToken();
-  res.status(200).json({
-    token,
-    user,
-  });
+  res
+    .cookie("token", token, {
+      httpOnly: true,
+      sameSite: "strict",
+      maxAge: 1000 * 60 * 60 * 24,
+    })
+    .status(200)
+    .json({
+      message: "login successful",
+      token,
+      user,
+    });
 };
 
-export const logout = async (req, res) => {};
+export const getUserProfile = async (req, res) => {
+  res.status(200).json(req.user);
+};
+
+export const logout = async (req, res) => {
+  try {
+    const token =
+      req.cookies?.token ||
+      (req.headers.authorization &&
+      req.headers.authorization.toLowerCase().startsWith("bearer ")
+        ? req.headers.authorization.split(" ")[1]
+        : null);
+
+    if (token) {
+      await blackListTokenModel.create({ token });
+    }
+
+    res.clearCookie("token");
+    res.status(200).json({ message: "Logged Out" });
+  } catch (error) {
+    console.error("Logout error:", error.message);
+    res.status(500).json({ message: "Logout failed" });
+  }
+};
