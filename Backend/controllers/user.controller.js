@@ -12,7 +12,7 @@ export const registerUser = async (req, res) => {
   const existingEmail = await userModel.findOne({ email });
   if (existingEmail) {
     res.status(404).json({
-      message: "Email already taken",
+      message: "User already exist",
     });
   }
 

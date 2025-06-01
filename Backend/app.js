@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import connectToDb from "./db/db.js";
 import userRoutes from "./routes/user.routes.js";
+import captainRoutes from "./routes/captain.routes.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 dotenv.config();
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use("/users", userRoutes);
+app.use("/captains", captainRoutes);
 app.get("/", (req, res) => {
   res.send("hello world");
 });
