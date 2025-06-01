@@ -1,6 +1,12 @@
 import express from "express";
 import { body } from "express-validator";
-import { registerCaptain } from "../controllers/captain.controller.js";
+import {
+  captainLogin,
+  captainProfile,
+  logoutCaptain,
+  registerCaptain,
+} from "../controllers/captain.controller.js";
+import { isAuthenticatedCaptain } from "../middleware/isAuthenticated.middleware.js";
 const router = express.Router();
 
 router.post(
@@ -28,4 +34,17 @@ router.post(
   ],
   registerCaptain
 );
+
+router.post(
+  "/captainLogin",
+  [
+    body("email").isEmail().withMessage("Invalid email"),
+    body("password")
+      .isLength({ min: 4 })
+      .withMessage("Password must be atleast 4 characters long"),
+  ],
+  captainLogin
+);
+router.get("/captainProfile", isAuthenticatedCaptain, captainProfile);
+router.get("/logoutCaptain", isAuthenticatedCaptain, logoutCaptain);
 export default router;
