@@ -22,7 +22,7 @@ const captainSchema = new mongoose.Schema({
     type: String,
     required: true,
     select: false,
-    minLength: [4, "A password must atleast 4 characters long"],
+    minLength: [4, "Password must atleast 4 characters long"],
   },
   socketId: {
     type: String,

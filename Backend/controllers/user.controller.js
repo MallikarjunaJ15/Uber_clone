@@ -8,19 +8,17 @@ export const registerUser = async (req, res) => {
     return res.status(400).json({ errors: errors.array() });
   }
   const { fullname, email, password } = req.body;
-
   const existingEmail = await userModel.findOne({ email });
   if (existingEmail) {
-    res.status(404).json({
+    return res.status(404).json({
       message: "User already exist",
     });
   }
-
   const existingUser = await userModel.findOne({
     firstname: fullname.firstname,
   });
   if (existingUser) {
-    res.status(404).json({
+    return res.status(404).json({
       message: "User name already taken",
     });
   }
@@ -36,7 +34,7 @@ export const registerUser = async (req, res) => {
   });
 
   const token = user.generateAuthToken();
-  res.status(201).json({
+  return res.status(201).json({
     token,
     user,
   });
@@ -52,11 +50,11 @@ export const login = async (req, res) => {
   const user = await userModel.findOne({ email }).select("+password");
 
   if (!user) {
-    res.status(401).json({ message: "Invalid email or passord" });
+    return res.status(401).json({ message: "Invalid email or passord" });
   }
   const isMatch = await user.comparePassword(password);
   if (!isMatch) {
-    res.status(401).json({ message: "Incorrect email or passord" });
+    return res.status(401).json({ message: "Incorrect email or passord" });
   }
   const token = user.generateAuthToken();
   res

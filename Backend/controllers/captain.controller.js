@@ -8,16 +8,16 @@ export const registerCaptain = async (req, res) => {
     return res.status(400).json({ errors: errors.array() });
   }
   const { fullname, email, password, vehicle } = req.body;
-  console.log("data", req.body);
+  // console.log("Received Captain Data:", JSON.stringify(req.body, null, 2));
   const existingEmail = await captainModel.findOne({ email });
   if (existingEmail) {
-    res.status(401).json({ message: "Captaim already exist" });
+    return res.status(401).json({ message: "Captaim already exist" });
   }
   const existingUser = await captainModel.findOne({
     firstname: fullname.firstname,
   });
   if (existingUser) {
-    res.status(401).json({ message: "User name already taken" });
+    return res.status(401).json({ message: "User name already taken" });
   }
   const hashedPassword = await captainModel.hashPassword(password);
 
@@ -38,16 +38,17 @@ export const registerCaptain = async (req, res) => {
 export const captainLogin = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    res.status(400).json({ errors: errors.array() });
+    return res.status(400).json({ errors: errors.array() });
   }
   const { email, password } = req.body;
+  // console.log("The login data", req.body);
   const captain = await captainModel.findOne({ email }).select("+password");
   if (!captain) {
-    res.status(401).json({ message: "Account does'nt exists" });
+    return res.status(401).json({ message: "Account does'nt exists" });
   }
   const isMatch = await captain.comparePassword(password);
   if (!isMatch) {
-    res.status(401).json({ message: "Incorrect email or passord" });
+    return res.status(401).json({ message: "Incorrect email or passord" });
   }
   const token = captain.generateAuthToken();
   res.cookie("token", token);
@@ -60,7 +61,7 @@ export const captainProfile = async (req, res) => {
 
 export const logoutCaptain = async (req, res) => {
   const token = req.cookies?.token || req.headers.authorization?.split("")[1];
-  await blackListTokenModel.create({token});
+  await blackListTokenModel.create({ token });
   res.clearCookie("token");
   res.status(200).json({ message: "Logged out successfully" });
 };

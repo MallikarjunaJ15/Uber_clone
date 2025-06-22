@@ -8,7 +8,11 @@ import cookieParser from "cookie-parser";
 dotenv.config();
 const app = express();
 connectToDb();
-app.use(cors());
+const corsOption = {
+  origin: "http://localhost:5173",
+  credentials: true,
+};
+app.use(cors(corsOption));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

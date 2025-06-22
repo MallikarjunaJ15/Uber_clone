@@ -1,6 +1,8 @@
+import axios from "axios";
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
+import { setCaptain } from "../redux/captainSlice";
+import { useDispatch } from "react-redux";
 const CaptainLogin = () => {
   const [input, setInput] = useState({
     email: "",
@@ -10,12 +12,32 @@ const CaptainLogin = () => {
   const inputHandler = (e) => {
     setInput({ ...input, [e.target.name]: e.target.value });
   };
-  const submitHandler = (e) => {
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const submitHandler = async (e) => {
     e.preventDefault();
-    setInput({
-      email: "",
-      password: "",
-    });
+
+    try {
+      const res = await axios.post(
+        "http://localhost:4000/captains/captainLogin",
+        input,
+        {
+          withCredentials: true,
+        }
+      );
+
+      if (res.data) {
+        setInput({
+          email: "",
+          password: "",
+        });
+        dispatch(setCaptain(res.data.captain));
+        navigate("/captain_home");
+      }
+    } catch (error) {
+      console.log("Error in logging the captain", error.message);
+    }
   };
   return (
     <div className="p-7 flex flex-col gap-4 justify-between h-screen">
@@ -69,5 +91,7 @@ const CaptainLogin = () => {
     </div>
   );
 };
+
+
 
 export default CaptainLogin;

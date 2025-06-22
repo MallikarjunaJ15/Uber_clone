@@ -1,10 +1,40 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import userSlice from "./userSlice";
- const store = configureStore({
-  reducer: {
-    user: userSlice,
-  },
+import captainSlice from "./captainSlice";
+import {
+  persistReducer,
+  FLUSH,
+  REHYDRATE,
+  PAUSE,
+  PERSIST,
+  PURGE,
+  REGISTER,
+} from "redux-persist";
+import storage from "redux-persist/lib/storage";
+
+// Persist config
+const persistConfig = {
+  key: "root",
+  version: 1,
+  storage,
+  blacklist: ["socketio"],
+};
+
+const rootReducer = combineReducers({
+  user: userSlice,
+  captain: captainSlice,
 });
 
+const persistedReducer = persistReducer(persistConfig, rootReducer);
 
-export default store
+const store = configureStore({
+  reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+      },
+    }),
+});
+
+export default store;

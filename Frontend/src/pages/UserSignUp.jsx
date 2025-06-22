@@ -1,11 +1,15 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-
+import { useNavigate } from "react-router-dom";
+import { setUser } from "../redux/userSlice";
+import { useDispatch } from "react-redux";
+import axios from "axios";
 const UserSignUp = () => {
+  const navigate = useNavigate();
+
   const [input, setInput] = useState({
     email: "",
     password: "",
-
     firstname: "",
     lastname: "",
   });
@@ -13,14 +17,35 @@ const UserSignUp = () => {
   const inputHandler = (e) => {
     setInput({ ...input, [e.target.name]: e.target.value });
   };
-  const submitHandler = (e) => {
+  const submitHandler = async (e) => {
     e.preventDefault();
-    setInput({
-      email: "",
-      password: "",
-      firstname: "",
-      lastname: "",
-    });
+    const finalInput = {
+      fullname: {
+        firstname: input.firstname,
+        lastname: input.lastname,
+      },
+      email: input.email,
+      password: input.password,
+    };
+    try {
+      const res = await axios.post(
+        "http://localhost:4000/users/register",
+        finalInput,
+        { withCredentials: true }
+      );
+
+      if (res.data) {
+        setInput({
+          email: "",
+          password: "",
+          firstname: "",
+          lastname: "",
+        });
+        navigate("/home");
+      }
+    } catch (error) {
+      console.log("error in registering user", error.message);
+    }
   };
   return (
     <div className="p-7 flex flex-col gap-4 justify-between h-screen">
@@ -73,7 +98,7 @@ const UserSignUp = () => {
             className="bg-[#eeeeee] outline-none mb-6 py-2 px-4 w-full rounded-lg text-lg placeholder:text-base"
           />
           <button className="bg-[#111] text-white font-semibold outline-none mb-2 py-2 px-4 w-full rounded-lg text-lg placeholder:text-lg">
-            SignUp
+            Create account
           </button>
 
           <p className="text-center">
