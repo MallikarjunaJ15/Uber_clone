@@ -201,7 +201,7 @@ const Home = () => {
         ref={WaitingForDriverRef}
         className="fixed z-10 bottom-0 bg-white w-full px-3 py-6 translate-y-full pt-12"
       >
-        <WaitingForDriver WaitingForDriver={setWaitingForDriverPanel} />
+        <WaitingForDriver setWaitingForDriverPanel={setWaitingForDriverPanel} />
       </div>
     </div>
   );
