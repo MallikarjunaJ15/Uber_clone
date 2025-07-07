@@ -10,7 +10,7 @@ export const createUser = async ({ firstname, lastname, password, email }) => {
       lastname,
     },
     email,
-    password,
+    password,  
   });
   return user;
 };

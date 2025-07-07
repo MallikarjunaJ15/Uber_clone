@@ -55,15 +55,16 @@ const captainSchema = new mongoose.Schema({
     },
   },
   location: {
-    lat: {
-      type: Number,
+    type: {
+      type: String,
+      enum: ["Point"],
     },
-    long: {
-      type: Number,
+    coordinates: {
+      type: [Number],
     },
   },
 });
-
+captainSchema.index({ location: "2dsphere" });
 captainSchema.methods.generateAuthToken = function () {
   const token = jwt.sign({ _id: this.id }, process.env.SECRET_KEY, {
     expiresIn: "24h",

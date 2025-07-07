@@ -1,6 +1,10 @@
-import React from "react";
-
-const VehiclePanel = ({ setvehiclePanelOpen, setconfirmRidePanel }) => {
+import React, { useState } from "react";
+const VehiclePanel = ({
+  setvehiclePanelOpen,
+  setconfirmRidePanel,
+  fare,
+  selectVehicle,
+}) => {
   return (
     <div>
       <h5
@@ -14,9 +18,10 @@ const VehiclePanel = ({ setvehiclePanelOpen, setconfirmRidePanel }) => {
       <h3 className="text-2xl font-semibold mb-5">Choose a Vehicle</h3>
 
       <div
-        onClick={() => {
+        onClick={(e) => {
           setconfirmRidePanel(true);
           setvehiclePanelOpen(false);
+          selectVehicle("car");
         }}
         className="flex items-center   justify-between w-full p-3 border-2 active:border-black rounded-xl mb-2"
       >
@@ -37,14 +42,20 @@ const VehiclePanel = ({ setvehiclePanelOpen, setconfirmRidePanel }) => {
             Afforable,comfact rides
           </p>
         </div>
-
-        <h2 className="font-semibold text-lg">&#8377;195</h2>
+        {fare.car ? (
+          <h2 className="font-semibold text-lg">&#8377;{fare.car}</h2>
+        ) : (
+          <h1 className="animate-spin ">
+            <i className="ri-loader-3-line text-4xl"></i>
+          </h1>
+        )}
       </div>
 
       <div
         onClick={() => {
           setconfirmRidePanel(true);
           setvehiclePanelOpen(false);
+          selectVehicle("bike");
         }}
         className="flex items-center   justify-between w-full p-3 border-2 active:border-black rounded-xl mb-2"
       >
@@ -66,13 +77,20 @@ const VehiclePanel = ({ setvehiclePanelOpen, setconfirmRidePanel }) => {
           </p>
         </div>
 
-        <h2 className="font-semibold text-lg">&#8377;65</h2>
+        {fare.bike ? (
+          <h2 className="font-semibold text-lg">&#8377;{fare.bike}</h2>
+        ) : (
+          <h1 className="animate-spin ">
+            <i className="ri-loader-3-line text-4xl"></i>
+          </h1>
+        )}
       </div>
 
       <div
         onClick={() => {
           setconfirmRidePanel(true);
           setvehiclePanelOpen(false);
+          selectVehicle("auto");
         }}
         className="flex items-center   justify-between w-full p-3 border-2 active:border-black rounded-xl mb-2"
       >
@@ -94,7 +112,13 @@ const VehiclePanel = ({ setvehiclePanelOpen, setconfirmRidePanel }) => {
           </p>
         </div>
 
-        <h2 className="font-semibold text-lg">&#8377;120.75</h2>
+        {fare.auto ? (
+          <h2 className="font-semibold text-lg">&#8377;{fare.auto}</h2>
+        ) : (
+          <h1 className="animate-spin ">
+            <i className="ri-loader-3-line text-4xl"></i>
+          </h1>
+        )}
       </div>
     </div>
   );

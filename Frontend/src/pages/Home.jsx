@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useContext, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import "remixicon/fonts/remixicon.css";
@@ -7,11 +7,17 @@ import VehiclePanel from "../components/VehiclePanel";
 import ConfirmRide from "../components/ConfirmRide";
 import LookingForDriver from "../components/LookingForDriver";
 import WaitingForDriver from "../components/WaitingForDriver";
+import axios from "axios";
+import { setRide } from "../redux/rideSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { SocketContext } from "../../context/SocketContext";
+import { useEffect } from "react";
 const Home = () => {
-  const [input, setInput] = useState({
-    pickup: "",
-    destination: "",
-  });
+  const [pickup, setPickup] = useState("");
+  const [pickupSuggestion, setpickupSuggestions] = useState([]);
+  const [destination, setDestination] = useState("");
+  const [destinationSuggestion, setDestinationSuggestion] = useState([]);
+  const [activeField, setactiveField] = useState(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [vehiclePanelOpen, setvehiclePanelOpen] = useState(false);
   const [conformRidePanel, setconfirmRidePanel] = useState(false);
@@ -23,13 +29,21 @@ const Home = () => {
   const confirmRidePanelRef = useRef(null);
   const lookingForCaptainRef = useRef(null);
   const WaitingForDriverRef = useRef(null);
+  const [fare, setfare] = useState("");
+  const [vehicleType, setvehicleType] = useState(null);
+  const dispatch = useDispatch();
+
+  const { socket } = useContext(SocketContext);
+  const { user } = useSelector((store) => store.user);
+  useEffect(() => {
+    socket.emit("join", { userType: "user", userId: user._id });
+  });
   useGSAP(
     function () {
       if (panelOpen) {
         gsap.to(panelRef.current, {
           height: "70%",
           padding: 24,
-          // opacity: 1,
         });
         gsap.to(panelCloseRef.current, {
           opacity: 1,
@@ -103,10 +117,83 @@ const Home = () => {
     },
     [WaitingForDriverPanel]
   );
-  const inputonchangeHandler = (e) => {
-    setInput({ ...input, [e.target.name]: e.target.value });
+
+  const pickupOnchange = async (e) => {
+    setPickup(e.target.value);
+    try {
+      const res = await axios.get(
+        "http://localhost:4000/maps/get-suggestions",
+        {
+          params: { input: e.target.value },
+          withCredentials: true,
+        }
+      );
+      setpickupSuggestions(res.data.suggestions);
+    } catch (error) {
+      console.log("Error in pickup suggestion", error.message);
+    }
+  };
+  const destinationOnchange = async (e) => {
+    setDestination(e.target.value);
+    try {
+      const res = await axios.get(
+        "http://localhost:4000/maps/get-suggestions",
+        {
+          params: { input: e.target.value },
+          withCredentials: true,
+        }
+      );
+      setDestinationSuggestion(res.data.suggestions);
+    } catch (error) {
+      console.log("erorr in destination suggestion", error.message);
+    }
   };
 
+  const findTrip = async () => {
+    if (pickup && destination) {
+      setvehiclePanelOpen(true);
+      setPanelOpen(false);
+    }
+    try {
+      const res = await axios.get("http://localhost:4000/ride/get-fare", {
+        params: { pickup, destination },
+        withCredentials: true,
+      });
+      if (res.data) {
+        setfare(res.data.fare);
+      }
+    } catch (error) {
+      console.log("Error in getting fare", error.message);
+    }
+  };
+  const createRide = async () => {
+    try {
+      const res = await axios.post(
+        "http://localhost:4000/ride/createRide",
+        {
+          pickup,
+          destination,
+          vehicleType,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      if (res.data) {
+        dispatch(setRide(res.data));
+        return true;
+      }
+    } catch (error) {
+      console.log("error in createRide", error.response?.data || error.message);
+    }
+    return false;
+  };
+
+  socket.on("ride-confirmed", (ride) => {
+    console.log(ride);
+    setWaitingForDriverPanel(true);
+  });
   return (
     <div className="h-screen relative overflow-hidden">
       <img
@@ -122,7 +209,7 @@ const Home = () => {
         />
       </div>
       <div className=" flex flex-col justify-end h-screen absolute top-0 w-full">
-        <div className="h-[30%] p-6 bg-white relative">
+        <div className="h-[28%] p-6 bg-white relative">
           <h5
             onClick={() => {
               setPanelOpen(false);
@@ -134,7 +221,7 @@ const Home = () => {
           </h5>
           <h4 className="text-2xl font-semibold">Find a trip</h4>
           <form
-            className="relative py-3"
+            className="relative py-4"
             onSubmit={(e) => {
               submitHandler(e);
             }}
@@ -142,32 +229,47 @@ const Home = () => {
             <div className="line absolute h-16 w-0.5 top-[50%] -translate-y-1/2 left-5 bg-gray-700 rounded-full"></div>
             <input
               onClick={() => {
+                setactiveField("pickup");
                 setPanelOpen(true);
               }}
               name="pickup"
-              value={input.pickup}
+              value={pickup}
+              onChange={pickupOnchange}
               className="bg-[#eee] px-12 py-2 text-lg rounded-lg w-full outline-none  focus:ring-2 ring-[#000]"
               type="text"
               placeholder="Add a pick-up location"
-              onChange={inputonchangeHandler}
             />
             <input
               onClick={() => {
                 setPanelOpen(true);
+                setactiveField("destination");
               }}
               name="destination"
-              value={input.destination}
+              value={destination}
+              onChange={destinationOnchange}
               className="bg-[#eee] px-12 py-2 text-lg rounded-lg w-full  mt-3  outline-none  focus:ring-2 ring-[#000]"
               type="text"
               placeholder="Enter your destination"
-              onChange={inputonchangeHandler}
             />
           </form>
+          {}
         </div>
         <div ref={panelRef} className="bg-white h-0 ">
+          <button
+            onClick={findTrip}
+            className="texr-sm px-4 py-2 bg-black text-white rounded-lg w-full"
+          >
+            Find Trip
+          </button>
           <LocationSearchPanel
-            setPanelOpen={setPanelOpen}
-            setvehiclePanelOpen={setvehiclePanelOpen}
+            suggestions={
+              activeField === "pickup"
+                ? pickupSuggestion
+                : destinationSuggestion
+            }
+            setPickup={setPickup}
+            setDestination={setDestination}
+            activeField={activeField}
           />
         </div>
       </div>
@@ -178,6 +280,8 @@ const Home = () => {
         <VehiclePanel
           setvehiclePanelOpen={setvehiclePanelOpen}
           setconfirmRidePanel={setconfirmRidePanel}
+          fare={fare}
+          selectVehicle={setvehicleType}
         />
       </div>
       <div
@@ -187,6 +291,11 @@ const Home = () => {
         <ConfirmRide
           setconfirmRidePanel={setconfirmRidePanel}
           setlookingForCaptainPanel={setlookingForCaptainPanel}
+          createRide={createRide}
+          pickup={pickup}
+          destination={destination}
+          fare={fare}
+          vehicleType={vehicleType}
         />
       </div>
       <div

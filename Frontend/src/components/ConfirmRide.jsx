@@ -1,6 +1,16 @@
 import React from "react";
+import { useSelector } from "react-redux";
 
-const ConfirmRide = ({ setconfirmRidePanel, setlookingForCaptainPanel }) => {
+const ConfirmRide = ({
+  setconfirmRidePanel,
+  setlookingForCaptainPanel,
+  createRide,
+  pickup,
+  destination,
+  fare,
+  vehicleType,
+}) => {
+  // console.log("the fare", fare, "the vehicle", vehicleType);
   return (
     <div>
       <h5
@@ -23,10 +33,8 @@ const ConfirmRide = ({ setconfirmRidePanel, setlookingForCaptainPanel }) => {
               <i className="ri-map-pin-2-fill text-lg"></i>
             </h5>
             <div>
-              <h3 className="font-semibold text-lg">562/11-A</h3>
-              <p className="text-sm text-gray-600">
-                Kaikondrahalli,Bengaluru,Karnataka
-              </p>
+              <h3 className="font-semibold text-lg">{pickup}</h3>
+              <p className="text-sm text-gray-600">{pickup}</p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3 border-b-2 border-b-gray-200">
@@ -34,11 +42,8 @@ const ConfirmRide = ({ setconfirmRidePanel, setlookingForCaptainPanel }) => {
               <i className="ri-square-fill text-lg"></i>
             </h5>
             <div>
-              <h3 className="font-semibold text-lg">Third Wave Coffee</h3>
-              <p className="text-sm text-gray-600">
-                17th Cross Rd,PWD Quarters,1st Sector HSR
-                Layout,Bengaluru,Karntaka
-              </p>
+              <h3 className="font-semibold text-lg">{destination}</h3>
+              <p className="text-sm text-gray-600">{destination}</p>
             </div>
           </div>
           <div className="flex items-center gap-5 p-3">
@@ -46,14 +51,19 @@ const ConfirmRide = ({ setconfirmRidePanel, setlookingForCaptainPanel }) => {
               <i className="ri-bank-card-2-fill text-lg "></i>
             </h5>
             <div>
-              <h3 className="font-semibold text-lg">&#8377;193.20</h3>
+              <h3 className="font-semibold text-lg">
+                &#8377;<span>{fare[vehicleType]}</span>
+              </h3>
               <p className="text-sm text-gray-600">Cash Cash</p>
             </div>
           </div>
         </div>
         <button
-          onClick={() => {
-            setlookingForCaptainPanel(true);
+          onClick={async () => {
+            const sucess = await createRide();
+            if (sucess) {
+              setlookingForCaptainPanel(true);
+            }
             setconfirmRidePanel(false);
           }}
           className="w-full bg-black p-2 text-white rounded-lg font-semibold text-base mt-5"

@@ -7,11 +7,14 @@ import store from "./redux/store.js";
 import { persistStore } from "redux-persist";
 let persistor = persistStore(store);
 import { PersistGate } from "redux-persist/integration/react";
+import SocketProvider from "../context/SocketContext.jsx";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
       <PersistGate persistor={persistor}>
-        <App />
+        <SocketProvider>
+          <App />
+        </SocketProvider>
       </PersistGate>
     </Provider>
   </StrictMode>

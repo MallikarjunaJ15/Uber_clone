@@ -8,9 +8,11 @@ import CaptainSignUp from "./pages/CaptainSignUp";
 import Start from "./pages/Start";
 import UserProtectedWrapper from "./pages/UserProtectedWrapper";
 import UserLogout from "./pages/UserLogout";
-import CaptainLogout from "./pages/CaptainLogout";
 import CaptainHome from "./pages/CaptainHome";
 import CaptainProtectedWrapper from "./pages/CaptainProtectedWrapper";
+import Riding from "./components/Riding";
+import CaptainRiding from "./pages/CaptainRiding";
+import "remixicon/fonts/remixicon.css";
 const routes = createBrowserRouter([
   {
     path: "/",
@@ -36,10 +38,10 @@ const routes = createBrowserRouter([
     path: "/captainSignUp",
     element: <CaptainSignUp />,
   },
-  {
-    path: "/captain/logout",
-    element: <CaptainLogout />,
-  },
+  // {
+  //   path: "/captain/logout",
+  //   element: <CaptainLogout />,
+  // },
   {
     path: "/captain_home",
     element: (
@@ -55,6 +57,14 @@ const routes = createBrowserRouter([
         <Home />
       </UserProtectedWrapper>
     ),
+  },
+  {
+    path: "/riding",
+    element: <Riding />,
+  },
+  {
+    path: "/captain-riding",
+    element: <CaptainRiding />,
   },
 ]);
 const App = () => {

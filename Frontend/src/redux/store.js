@@ -1,6 +1,7 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import userSlice from "./userSlice";
 import captainSlice from "./captainSlice";
+import rideSlice from "./rideSlice";
 import {
   persistReducer,
   FLUSH,
@@ -23,6 +24,7 @@ const persistConfig = {
 const rootReducer = combineReducers({
   user: userSlice,
   captain: captainSlice,
+  ride: rideSlice,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

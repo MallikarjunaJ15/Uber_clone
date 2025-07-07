@@ -4,7 +4,7 @@ export const createCaptain = async ({
   firstname,
   lastname,
   email,
-  password,
+  password, 
   color,
   plate,
   capacity,

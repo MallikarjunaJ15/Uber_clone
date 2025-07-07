@@ -1,6 +1,8 @@
 import React from "react";
+import { useSelector } from "react-redux";
 
 const LookingForDriver = ({ setlookingForCaptainPanel }) => {
+  const ride = useSelector((store) => store.ride);
   return (
     <div>
       <h5
@@ -23,9 +25,11 @@ const LookingForDriver = ({ setlookingForCaptainPanel }) => {
               <i className="ri-map-pin-2-fill text-lg"></i>
             </h5>
             <div>
-              <h3 className="font-semibold text-lg">562/11-A</h3>
+              <h3 className="font-semibold text-lg">
+                {ride?.rides?.ride?.pickup}
+              </h3>
               <p className="text-sm text-gray-600">
-                Kaikondrahalli,Bengaluru,Karnataka
+                {ride?.rides?.ride?.pickup}
               </p>
             </div>
           </div>
@@ -34,10 +38,11 @@ const LookingForDriver = ({ setlookingForCaptainPanel }) => {
               <i className="ri-square-fill text-lg"></i>
             </h5>
             <div>
-              <h3 className="font-semibold text-lg">Third Wave Coffee</h3>
+              <h3 className="font-semibold text-lg">
+                {ride?.rides?.ride?.destination}
+              </h3>
               <p className="text-sm text-gray-600">
-                17th Cross Rd,PWD Quarters,1st Sector HSR
-                Layout,Bengaluru,Karntaka
+                {ride?.rides?.ride?.destination}
               </p>
             </div>
           </div>
@@ -46,7 +51,9 @@ const LookingForDriver = ({ setlookingForCaptainPanel }) => {
               <i className="ri-bank-card-2-fill text-lg "></i>
             </h5>
             <div>
-              <h3 className="font-semibold text-lg">&#8377;193.20</h3>
+              <h3 className="font-semibold text-lg">
+                &#8377;<span>{ride?.rides?.ride?.fare}</span>
+              </h3>
               <p className="text-sm text-gray-600">Cash Cash</p>
             </div>
           </div>

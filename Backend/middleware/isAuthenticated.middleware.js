@@ -11,7 +11,6 @@ export const isAuthenticatedUser = async (req, res, next) => {
       req.headers.authorization.toLowerCase().startsWith("bearer ")
         ? req.headers.authorization.split(" ")[1]
         : null);
-
     if (!token) {
       return res.status(401).json({ message: "User not authenticated" });
     }
@@ -36,9 +35,15 @@ export const isAuthenticatedUser = async (req, res, next) => {
 };
 
 export const isAuthenticatedCaptain = async (req, res, next) => {
-  const token = req.cookies?.token || req.headers.authorization?.split("")[1];
+  const token =
+    req.cookies?.token ||
+    (req.headers.authorization &&
+    req.headers.authorization.toLowerCase().startsWith("bearer ")
+      ? req.headers.authorization.split(" ")[1]
+      : null);
+
   if (!token) {
-    res.status(401).json({ message: "Captain not authenticated" });
+    return res.status(401).json({ message: "Captain not authenticated" });
   }
   const isBlackListed = await blackListTokenModel.findOne({ token });
   if (isBlackListed) {
@@ -47,6 +52,10 @@ export const isAuthenticatedCaptain = async (req, res, next) => {
   try {
     const decoded = await jwt.verify(token, process.env.SECRET_KEY);
     const captain = await captainModel.findById(decoded._id);
+    if (!captain) {
+      return res.status(401).json({ message: "Captain not found" });
+    }
+
     req.captain = captain;
     next();
   } catch (error) {

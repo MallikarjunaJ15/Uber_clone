@@ -40,8 +40,8 @@ const CaptainSignUp = () => {
         { withCredentials: true }
       );
       // console.log(res);
-      if(res.data.captain){
-         navigate("/captain_home")
+      if (res.data.captain) {
+        navigate("/captain_home");
       }
       setInput({
         email: "",
